@@ -18,6 +18,30 @@
 
 **为什么推荐 `tuling_edit`**：纯文字描述产品，AI 会自由发挥，出来的东西和你的商品对不上。带一张参考图，产品细节、颜色、形状都能保住。
 
+## 实际效果
+
+下面都是**真实跑出来的**，左边是你给的原图，右边是模型输出。产品款式、颜色、链条结构都保住了，只换背景和光线。
+
+**例 1：米色布料上的金项链 → 纯白底电商主图**
+
+<table>
+<tr>
+<td width="50%"><img src="assets/demo/ref-necklace.jpg" alt="原图：米色布上的金项链"><br><sub>原图</sub></td>
+<td width="50%"><img src="assets/demo/result-necklace.jpg" alt="生成：纯白底金项链"><br><sub>生成结果</sub></td>
+</tr>
+</table>
+
+**例 2：床上平铺的灰T恤 → 木衣架生活场景图**
+
+<table>
+<tr>
+<td width="50%"><img src="assets/demo/ref-tshirt.jpg" alt="原图：平铺灰T恤"><br><sub>原图</sub></td>
+<td width="50%"><img src="assets/demo/result-tshirt.jpg" alt="生成：木衣架场景图"><br><sub>生成结果</sub></td>
+</tr>
+</table>
+
+> 用来做上面两张图的提示词，就是一句话描述场景，比如「挂在浅色木质衣架上，背景是米白色墙面和一株绿植虚化，自然柔光，不要文字」。产品本身交给参考图，不用写。
+
 ## 支持哪些客户端
 
 Claude Desktop · Claude Code · Cursor · Codex CLI · Antigravity（反重力）· WorkBuddy · VS Code + Copilot · 其它支持 MCP stdio 的客户端
