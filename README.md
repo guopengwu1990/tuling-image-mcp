@@ -57,18 +57,21 @@ python3 -m pip install -r requirements.txt
 
 `pillow` 可选：装了参考图会自动压缩到 900px 再上传，不装也能用，只是传大图慢。
 
-### 2. 拿 token
+### 2. 拿 token（API Key）
 
-> **老用户（已有邮箱、密码和图灵值）**：不用重新注册，也不用重新充值。直接用原来的邮箱密码登录，拿到的 token 会自动绑定原账号，余额、卡密和生成记录都还在。配好后可以问一句「查一下图灵余额」核对。
+**最简单的方式：打开 https://heytuling.cn/workspace/mcp ，登录后页面会自动生成 API Key，点「复制」即可。**
 
-```bash
-python3 get_token.py 你的图灵邮箱
-```
+API Key 绑定当前登录的图灵账号，额度和网页端、桌面 APP 共用。**老用户不用重新注册，也不用重新充值**，原来的图灵值都在。如果完整 Key 已经隐藏，点「重置」生成一串新的（旧 Key 立即失效）。
 
-按提示输密码，会打印一串 token，复制它。
-
-> 没装图灵 CLI 也能用——`get_token.py` 直接调网关登录接口。
-> 如果你装过图灵 CLI，`tuling-image --login 你的邮箱` 效果一样，token 存在 `~/.workbuddy/tuling-token`。
+> 想在本地用邮箱密码换也可以（适合没有浏览器或要自动化）：
+>
+> ```bash
+> python3 get_token.py 你的图灵邮箱
+> ```
+>
+> 按提示输密码，会打印一串 token。没装图灵 CLI 也能用；如果你装过，`tuling-image --login 你的邮箱` 效果一样，token 存在 `~/.workbuddy/tuling-token`。
+>
+> 两种方式拿到的凭据都填到下面的 `TULING_TOKEN`。
 
 ### 3. 配置客户端（以 Claude Desktop 为例）
 
