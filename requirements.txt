@@ -1,3 +1,5 @@
 # mcp 必须锁 1.x —— 2.x 把 FastMCP 改名成 MCPServer，本代码不兼容
 mcp>=1.0,<2
 pillow>=9
+# Intel Mac / 旧 macOS 没有 cryptography 47+ 的轮子，会退化成源码编译失败；锁 46
+cryptography<47
