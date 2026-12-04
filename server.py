@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""图灵生图 MCP Server（stdio）
+"""图灵生图 MCP Server（标准 MCP，任何客户端都能用）
 
 给别人的用法：
-  1. pip install mcp
-  2. 设环境变量 TULING_TOKEN（自己的图灵 token，从 tuling-image --login 拿）
-  3. MCP 客户端配置里指向本文件
+  1. pip install mcp pillow   （需要 Python 3.10+）
+  2. 设环境变量 TULING_TOKEN（自己的图灵 token，用 get_token.py 或 tuling-image --login 拿）
+  3. MCP 客户端配置里指向本文件（各客户端写法见 说明.md）
+
+传输方式（默认 stdio，本地客户端用）：
+  TULING_TRANSPORT=stdio  默认，Claude Desktop / Codex / Antigravity / Cursor / WorkBuddy
+  TULING_TRANSPORT=http   仅当你把本服务部署到公网、给豆包这类只支持 HTTP 的客户端用时
 
 铁律：
   - 模型固定 gpt-image-2.5-sunburst，不提供 --model 选项。
@@ -36,8 +40,8 @@ def _token() -> str:
     t = os.environ.get("TULING_TOKEN", "").strip()
     if not t:
         raise RuntimeError(
-            "未设置 TULING_TOKEN。先运行 tuling-image --login <你的邮箱>，"
-            "再把 ~/.workbuddy/tuling-token 的内容设为环境变量 TULING_TOKEN。"
+            "未设置 TULING_TOKEN。先运行 get_token.py（或 tuling-image --login <你的邮箱>）"
+            "拿到 token，再把它设为环境变量 TULING_TOKEN。"
         )
     return t
 
@@ -164,4 +168,12 @@ def tuling_balance() -> dict:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    transport = os.environ.get("TULING_TRANSPORT", "stdio").strip().lower()
+    if transport in ("http", "streamable-http", "streamable_http"):
+        host = os.environ.get("TULING_HOST", "127.0.0.1")
+        port = int(os.environ.get("TULING_PORT", "8000"))
+        mcp.settings.host = host
+        mcp.settings.port = port
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run()
