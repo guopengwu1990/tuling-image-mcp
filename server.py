@@ -6,9 +6,7 @@
   2. 设环境变量 TULING_TOKEN（自己的图灵 token，用 get_token.py 或 tuling-image --login 拿）
   3. MCP 客户端配置里指向本文件（各客户端写法见 说明.md）
 
-传输方式（默认 stdio，本地客户端用）：
-  TULING_TRANSPORT=stdio  默认，Claude Desktop / Codex / Antigravity / Cursor / WorkBuddy
-  TULING_TRANSPORT=http   仅当你把本服务部署到公网、给豆包这类只支持 HTTP 的客户端用时
+传输方式：本地 stdio（Claude Desktop / Codex / Antigravity / Cursor / WorkBuddy / VS Code 都用这个）。
 
 铁律：
   - 模型固定 gpt-image-2.5-sunburst，不提供 --model 选项。
@@ -168,12 +166,4 @@ def tuling_balance() -> dict:
 
 
 if __name__ == "__main__":
-    transport = os.environ.get("TULING_TRANSPORT", "stdio").strip().lower()
-    if transport in ("http", "streamable-http", "streamable_http"):
-        host = os.environ.get("TULING_HOST", "127.0.0.1")
-        port = int(os.environ.get("TULING_PORT", "8000"))
-        mcp.settings.host = host
-        mcp.settings.port = port
-        mcp.run(transport="streamable-http")
-    else:
-        mcp.run()
+    mcp.run()
