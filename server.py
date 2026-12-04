@@ -30,6 +30,7 @@ from mcp.server.fastmcp import FastMCP
 GATEWAY = os.environ.get("TULING_GATEWAY", "https://license.heytuling.cn").rstrip("/")
 MODEL = "gpt-image-2.5-sunburst"
 OUT_DIR = Path(os.environ.get("TULING_OUT_DIR", os.path.expanduser("~/tuling-images")))
+MAX_N = 10  # 单次请求最多张数，防 AI 误传大数把额度烧光
 
 mcp = FastMCP("tuling-image")
 
@@ -106,6 +107,8 @@ def tuling_edit(prompt: str, image_paths: list[str], size: str = "1024x1024",
     """
     if not image_paths:
         raise RuntimeError("必须提供至少一张参考图（铁律：纯文字提示词会让产品变形）")
+    if not 1 <= n <= MAX_N:
+        raise RuntimeError("n 必须在 1~%d 之间（每张消耗 1 图灵值，防止一次请求烧掉太多额度）" % MAX_N)
     fields, files = [], []
     fields.append(("model", MODEL))
     fields.append(("prompt", prompt))
@@ -124,7 +127,16 @@ def tuling_edit(prompt: str, image_paths: list[str], size: str = "1024x1024",
                 im = im.resize((900, h), Image.LANCZOS)
                 import io
                 bio = io.BytesIO()
-                im.convert("RGB").save(bio, format="JPEG", quality=85)
+                # 带透明通道的图（抠好的商品图）不能直接 convert("RGB")，
+                # 否则透明区会变纯黑底；先合成到白底再存 JPEG。
+                if im.mode in ("RGBA", "LA", "P"):
+                    im = im.convert("RGBA")
+                    bg = Image.new("RGB", im.size, (255, 255, 255))
+                    bg.paste(im, mask=im.split()[-1])
+                    im = bg
+                else:
+                    im = im.convert("RGB")
+                im.save(bio, format="JPEG", quality=85)
                 content = bio.getvalue()
                 filename = fp.stem + ".jpg"
             else:
@@ -150,6 +162,8 @@ def tuling_generate(prompt: str, size: str = "1024x1024", n: int = 1) -> dict:
         size: 输出尺寸
         n: 生成张数
     """
+    if not 1 <= n <= MAX_N:
+        raise RuntimeError("n 必须在 1~%d 之间（每张消耗 1 图灵值，防止一次请求烧掉太多额度）" % MAX_N)
     data = _request("/v1/images/generations", payload={
         "model": MODEL, "prompt": prompt, "size": size, "n": n,
     })
