@@ -45,15 +45,23 @@ Claude Desktop · Claude Code · Cursor · Codex CLI · Antigravity（反重力�
 
 ## 快速开始
 
-### 1. 准备环境
+### 1. 拉代码 + 装依赖
 
 需要 **Python 3.10 或更高**（`mcp` 库的硬性要求）。
 
 ```bash
-python3 -m pip install -r requirements.txt
+git clone https://github.com/guopengwu1990/tuling-image-mcp.git
+cd tuling-image-mcp
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
 ```
 
+装完用 `.venv/bin/python`（Windows 是 `.venv\Scripts\python.exe`）跑 `server.py`，不要依赖系统里碰巧装过的包。
+
 > **必须锁 `mcp<2`**：mcp 2.x 把 `FastMCP` 改名成了 `MCPServer`，API 不兼容，装最新版会直接报 `No module named 'mcp.server.fastmcp'`。`requirements.txt` 已经锁好了。
+>
+> 另外锁了 `cryptography<47`：47+ 没有 Intel Mac 的预编译包，会退化成 Rust 源码编译，很多机器直接失败。
 
 `pillow` 可选：装了参考图会自动压缩到 900px 再上传，不装也能用，只是传大图慢。
 
@@ -83,7 +91,7 @@ API Key 绑定当前登录的图灵账号，额度和网页端、桌面 APP 共�
 {
   "mcpServers": {
     "tuling-image": {
-      "command": "python3",
+      "command": "/你的路径/tuling-mcp/.venv/bin/python",
       "args": ["/你的路径/tuling-mcp/server.py"],
       "env": { "TULING_TOKEN": "刚才拿到的token" }
     }
@@ -100,6 +108,14 @@ API Key 绑定当前登录的图灵账号，额度和网页端、桌面 APP 共�
 > 用 tuling_edit，把这件衣服换到纯白背景，柔和侧光，不要文字
 
 图片默认存到 `~/tuling-images/`。
+
+### 5. 让 Agent 帮你接
+
+把 API Key 和这句话一起发给能操作本机的 Agent：
+
+> 从 `https://github.com/guopengwu1990/tuling-image-mcp` 克隆到 `~/tuling-mcp`，用 Python 3.10+ 建 `.venv` 并安装 `requirements.txt`。然后把我正在用的 MCP 客户端里的 `tuling-image` 指向 `~/tuling-mcp/.venv/bin/python` 和 `~/tuling-mcp/server.py`，环境变量 `TULING_TOKEN` 填我给你的 Key。改完重启客户端，调用 `tuling_balance` 确认能查到余额。
+
+Agent 能完成克隆、装依赖、改配置；**Key 必须由你先在 https://heytuling.cn/workspace/mcp 登录后复制给它**，它没法替你登录。
 
 ---
 
