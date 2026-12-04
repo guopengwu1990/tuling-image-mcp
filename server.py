@@ -120,8 +120,13 @@ def tuling_edit(prompt: str, image_paths: list[str], size: str = "1024x1024",
             raise RuntimeError("参考图不存在: %s" % p)
         # 参考图压到 768~900 宽再传，避免 payload 过大
         try:
-            from PIL import Image
-            im = Image.open(fp)
+            from PIL import Image, UnidentifiedImageError
+            try:
+                im = Image.open(fp)
+            except UnidentifiedImageError:
+                raise RuntimeError(
+                    "参考图无法识别，可能不是图片或文件已损坏: %s" % p
+                )
             if im.width > 900:
                 h = round(im.height * 900 / im.width)
                 im = im.resize((900, h), Image.LANCZOS)
