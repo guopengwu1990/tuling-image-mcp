@@ -59,6 +59,8 @@ python3 -m pip install -r requirements.txt
 
 ### 2. 拿 token
 
+> **老用户（已有邮箱、密码和图灵值）**：不用重新注册，也不用重新充值。直接用原来的邮箱密码登录，拿到的 token 会自动绑定原账号，余额、卡密和生成记录都还在。配好后可以问一句「查一下图灵余额」核对。
+
 ```bash
 python3 get_token.py 你的图灵邮箱
 ```
