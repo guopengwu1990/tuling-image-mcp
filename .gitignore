@@ -1,0 +1,21 @@
+# macOS 外置盘/系统垃圾文件
+._*
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 本地凭据：绝不提交
+tuling-token
+*.token
+.env
+.env.*
+mcp.json
+
+# 生成的图片
+tuling-images/
+
+# 打包产物
+*.zip
