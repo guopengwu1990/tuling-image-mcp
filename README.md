@@ -33,8 +33,10 @@ Claude Desktop · Claude Code · Cursor · Codex CLI · Antigravity（反重力�
 需要 **Python 3.10 或更高**（`mcp` 库的硬性要求）。
 
 ```bash
-python3 -m pip install mcp pillow
+python3 -m pip install -r requirements.txt
 ```
+
+> **必须锁 `mcp<2`**：mcp 2.x 把 `FastMCP` 改名成了 `MCPServer`，API 不兼容，装最新版会直接报 `No module named 'mcp.server.fastmcp'`。`requirements.txt` 已经锁好了。
 
 `pillow` 可选：装了参考图会自动压缩到 900px 再上传，不装也能用，只是传大图慢。
 
