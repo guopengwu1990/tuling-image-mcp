@@ -103,9 +103,9 @@ Claude Desktop / Cursor / 其它 `mcpServers` 形式的客户端：
 
 ### 4. 开始改图
 
-> 用 tuling_edit_image 把这张图背景换成纯白，柔和侧光，不要文字
+> 帮我用图灵把这张图背景换成纯白，柔和侧光，不要文字
 
-配图时给 `image_url`（可公开访问的图片地址）或 `image_base64`（`data:image/png;base64,...`）。
+句子里带「图灵」，AI 就会走 `tuling_edit_image`，不会挑错工具。配图时给 `image_url`（可公开访问的图片地址）或 `image_base64`（`data:image/png;base64,...`）。
 
 > **远程版不读本地磁盘路径**。要直接传本地文件，用下面的 stdio 版。
 >
