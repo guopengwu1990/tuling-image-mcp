@@ -19,7 +19,8 @@
 
 | 工具 | 作用 | 参数 |
 |---|---|---|
-| `tuling_edit_image` | 一句话改图：改文字、改价格、换背景、换场景 | `prompt` + `image_url` 或 `image_base64`（二选一），可选 `size` |
+| `tuling_edit` | 一句话改图：改文字、改价格、换背景、换场景 | `prompt` + `image_url` 或 `image_base64`（二选一），可选 `size` |
+| `tuling_generate` | 纯文字生图，不需要参考图 | `prompt`，可选 `size` / `n`（1–4） |
 | `tuling_balance` | 查剩余图灵值 | 无 |
 
 **本地 stdio 版**（本仓库）：
@@ -29,6 +30,10 @@
 | `tuling_edit` | **带参考图生图**（推荐） | `image_paths` 直接传本地文件路径，自动压到 900px 再上传 |
 | `tuling_generate` | 纯文字生图 | 没有参考图时用；生产品类图容易变形，慎用 |
 | `tuling_balance` | 查余额 | 看账号还剩多少图灵值 |
+
+**两版工具同名、参数不同**：`tuling_edit` 在远程版收 `image_url` / `image_base64`（读不到本地磁盘），本地版收 `image_paths`（本地路径）。其余行为一致。
+
+> 远程版 2026-12-08 之前叫 `tuling_edit_image`，旧名仍可用，只是不再出现在工具列表里。
 
 **为什么推荐带参考图**：纯文字描述产品，AI 会自由发挥，出来的东西和你的商品对不上。带一张参考图，产品细节、颜色、形状都能保住。远程版给 `image_url`，本地版给文件路径，效果一样。
 
@@ -105,7 +110,7 @@ Claude Desktop / Cursor / 其它 `mcpServers` 形式的客户端：
 
 > 帮我用图灵把这张图背景换成纯白，柔和侧光，不要文字
 
-句子里带「图灵」，AI 就会走 `tuling_edit_image`，不会挑错工具。配图时给 `image_url`（可公开访问的图片地址）或 `image_base64`（`data:image/png;base64,...`）。
+句子里带「图灵」，AI 就会走 `tuling_edit`，不会挑错工具。配图时给 `image_url`（可公开访问的图片地址）或 `image_base64`（`data:image/png;base64,...`）。
 
 > **远程版不读本地磁盘路径**。要直接传本地文件，用下面的 stdio 版。
 >
@@ -231,7 +236,7 @@ Key 无效或已失效。回 https://heytuling.cn/workspace/mcp 重新复制；�
 按上面「账号和充值」买卡密兑换，然后直接重试，不用重配 MCP。
 
 **生成的图产品变形了**
-用了纯文字生图。改用带参考图的方式：远程版 `tuling_edit_image` 传 `image_url`，std 版 `tuling_edit` 传 `image_paths`。
+用了纯文字生图。改用带参考图的方式：远程版 `tuling_edit` 传 `image_url`，std 版 `tuling_edit` 传 `image_paths`。
 
 **两个版本额度分开算吗**
 不分开。同一个账号同一份图灵值，网页、桌面 APP、两种 MCP 都共用。
