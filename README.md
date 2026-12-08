@@ -2,7 +2,12 @@
 
 把 **图灵生图** 接进你的 AI 客户端，让 Claude / Cursor / Codex 这些工具能直接调用生图能力——不用切网页、不用复制粘贴。
 
-标准 MCP（Model Context Protocol）服务，**不是任何一家的专属插件**。只要你的客户端支持本地 stdio 方式的 MCP，就能用。
+标准 MCP（Model Context Protocol）服务，**不是任何一家的专属插件**。两种接法，任选一种：
+
+| 方式 | 要不要装东西 | 适合谁 |
+|---|---|---|
+| **远程 HTTP**（推荐） | 不用装，填一个 URL 就能用 | 大多数人；换电脑、手机、公司机器都行 |
+| **本地 stdio** | 要装 Python 和本仓库 | 需要直接读本地图片文件的场景 |
 
 > 生图模型固定 `gpt-image-2.5-sunburst`。收费按图灵值算，1 图灵值 / 张。
 
@@ -10,13 +15,24 @@
 
 ## 能干什么
 
+**远程 HTTP 版**（`https://heytuling.cn/api/mcp/v1`）：
+
+| 工具 | 作用 | 参数 |
+|---|---|---|
+| `tuling_edit_image` | 一句话改图：改文字、改价格、换背景、换场景 | `prompt` + `image_url` 或 `image_base64`（二选一），可选 `size` |
+| `tuling_balance` | 查剩余图灵值 | 无 |
+
+**本地 stdio 版**（本仓库）：
+
 | 工具 | 作用 | 说明 |
 |---|---|---|
-| `tuling_edit` | **带参考图生图**（推荐） | 传商品图 / 构图参考，AI 照着画，产品不变形 |
+| `tuling_edit` | **带参考图生图**（推荐） | `image_paths` 直接传本地文件路径，自动压到 900px 再上传 |
 | `tuling_generate` | 纯文字生图 | 没有参考图时用；生产品类图容易变形，慎用 |
 | `tuling_balance` | 查余额 | 看账号还剩多少图灵值 |
 
-**为什么推荐 `tuling_edit`**：纯文字描述产品，AI 会自由发挥，出来的东西和你的商品对不上。带一张参考图，产品细节、颜色、形状都能保住。
+**为什么推荐带参考图**：纯文字描述产品，AI 会自由发挥，出来的东西和你的商品对不上。带一张参考图，产品细节、颜色、形状都能保住。远程版给 `image_url`，本地版给文件路径，效果一样。
+
+**两版怎么选**：手里只有本地图片、又不想搞图床 → 用本地 stdio；其它情况 → 用远程 HTTP，省事。
 
 ## 实际效果
 
@@ -37,13 +53,67 @@
 
 ## 支持哪些客户端
 
-Claude Desktop · Claude Code · Cursor · Codex CLI · Antigravity（反重力）· WorkBuddy · VS Code + Copilot · 其它支持 MCP stdio 的客户端
+**远程 HTTP**：Claude 新版（Desktop / Code）· Cursor · VS Code + Copilot · 其它支持 `url` 型 MCP 的客户端
+
+**本地 stdio**：Claude Desktop · Claude Code · Cursor · Codex CLI · Antigravity（反重力）· WorkBuddy · VS Code + Copilot · 其它支持 MCP stdio 的客户端
 
 各家的配置文件位置和 JSON / TOML 写法都不一样，**完整对照见 [给别人用的说明.md](给别人用的说明.md)**。
 
 ---
 
-## 快速开始
+## 方式一：远程 HTTP（推荐，不用装任何东西）
+
+服务地址固定，所有支持远程 MCP 的客户端都填这一份：
+
+```
+https://heytuling.cn/api/mcp/v1
+请求头：Authorization: Bearer <你的 API Key>
+```
+
+### 1. 拿 API Key
+
+打开 **https://heytuling.cn/workspace/mcp**，登录图灵账号，点「复制」。
+
+Key 绑定当前账号，额度和网页端、桌面 APP 共用。**老用户不用重新注册、不用重新充值。** 之后随时可以回这个页面再复制；点「重置」换新的，旧 Key 立即失效。
+
+### 2. 填进客户端
+
+Claude Desktop / Cursor / 其它 `mcpServers` 形式的客户端：
+
+```json
+{
+  "mcpServers": {
+    "tuling": {
+      "url": "https://heytuling.cn/api/mcp/v1",
+      "headers": { "Authorization": "Bearer 你的 API Key" }
+    }
+  }
+}
+```
+
+存盘后**完全退出客户端再打开**。
+
+### 3. 验证连通
+
+在对话里说一句：
+
+> 查一下我的图灵值余额
+
+能返回数字就通了。
+
+### 4. 开始改图
+
+> 用 tuling_edit_image 把这张图背景换成纯白，柔和侧光，不要文字
+
+配图时给 `image_url`（可公开访问的图片地址）或 `image_base64`（`data:image/png;base64,...`）。
+
+> **远程版不读本地磁盘路径**。要直接传本地文件，用下面的 stdio 版。
+>
+> 并发限制：单个 Key 最多 3 个任务并行，全站最多 6 个；排队满了会提示十几秒后重试。单张最长等 570 秒。
+
+---
+
+## 方式二：本地 stdio（能直接读本地图片）
 
 ### 1. 拉代码 + 装依赖
 
@@ -67,13 +137,11 @@ python -m pip install -r requirements.txt
 
 ### 2. 拿 token（API Key）
 
-**最简单的方式：打开 https://heytuling.cn/workspace/mcp ，登录后页面会自动生成 API Key，点「复制」即可。**
-
-API Key 绑定当前登录的图灵账号，额度和网页端、桌面 APP 共用。**老用户不用重新注册，也不用重新充值**，原来的图灵值都在。Key 生成后可随时回到这个页面查看和复制；点「重置」会换一串新的，旧 Key 立即失效。
+同方式一：打开 https://heytuling.cn/workspace/mcp 登录后点「复制」。Key 绑定账号，老用户不用重新注册或充值。
 
 > 2026-12-04 之前生成的老 Key 只存了哈希，无法恢复明文。如果页面显示的还是脱敏 Key，点一次「重置」换成新机制即可，之后就能随时查看。
 
-> 想在本地用邮箱密码换也可以（适合没有浏览器或要自动化）：
+> 没有浏览器、要自动化时，也可以在本地用邮箱密码换：
 >
 > ```bash
 > python3 get_token.py 你的图灵邮箱
@@ -130,7 +198,7 @@ Agent 能完成克隆、装依赖、改配置；**Key 必须由你先在 https:/
 
 ---
 
-## 环境变量
+## 环境变量（仅本地 stdio 版）
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
@@ -138,24 +206,35 @@ Agent 能完成克隆、装依赖、改配置；**Key 必须由你先在 https:/
 | `TULING_OUT_DIR` | 否 | 图片保存目录，默认 `~/tuling-images/` |
 | `TULING_GATEWAY` | 否 | 网关地址，一般不用改 |
 
+远程 HTTP 版不需要这些，Key 放在请求头里。
+
 ---
 
 ## 常见问题
 
 **连不上 / 报未设置 TULING_TOKEN**
-环境变量没配对。要填 token 内容本身（一长串），不是文件路径。
+std 版环境变量没配对。要填 token 内容本身（一长串），不是文件路径。
 
 **报 HTTP 401**
-token 过期了，重跑 `python3 get_token.py 你的邮箱`。
+Key 无效或已失效。回 https://heytuling.cn/workspace/mcp 重新复制；本地 std 版也可以重跑 `python3 get_token.py 你的邮箱`。
+
+**远程版能不能传本地图片**
+不能，只收 `image_url` 或 `image_base64`。要把本地文件直接丢进去，用 stdio 版。
+
+**远程版报「服务器排队已满」**
+单 Key 3 个并发、全站 6 个，等十几秒重试即可。
 
 **客户端里看不到这几个工具**
-① 客户端重启过没有（多数只在启动时读一次配置）；② JSON 有没有多一个逗号；③ 终端手动跑 `python3 server.py` 看会不会报错。
+① 客户端重启过没有（多数只在启动时读一次配置）；② JSON 有没有多一个逗号；③ std 版在终端手动跑 `python3 server.py` 看会不会报错。
 
 **提示图灵值不足**
 按上面「账号和充值」买卡密兑换，然后直接重试，不用重配 MCP。
 
 **生成的图产品变形了**
-用了 `tuling_generate` 纯文字。改用 `tuling_edit` 并传商品参考图。
+用了纯文字生图。改用带参考图的方式：远程版 `tuling_edit_image` 传 `image_url`，std 版 `tuling_edit` 传 `image_paths`。
+
+**两个版本额度分开算吗**
+不分开。同一个账号同一份图灵值，网页、桌面 APP、两种 MCP 都共用。
 
 **能换模型吗**
 不能。模型写死 `gpt-image-2.5-sunburst`——图灵固定线路，换模型产出不可控。
@@ -164,9 +243,9 @@ token 过期了，重跑 `python3 get_token.py 你的邮箱`。
 
 ## 安全
 
-- `TULING_TOKEN` 就是你的账号凭据，等同密码。**别发群、别传 GitHub、别截图。**
-- 本仓库代码里没有任何硬编码 token，全部从环境变量读。
-- 用别人的 token 生图，烧的是**他自己的**图灵值，不会动你的额度。
+- API Key / `TULING_TOKEN` 就是你的账号凭据，等同密码。**别发群、别传 GitHub、别截图。**
+- 本仓库代码里没有任何硬编码 token，全部从环境变量或请求头读。
+- 用别人的 Key 生图，烧的是**他自己的**图灵值，不会动你的额度。
 
 ## License
 
