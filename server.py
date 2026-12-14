@@ -44,7 +44,11 @@ ACTIVATION_INSTRUCTIONS = (
     "按张消耗图灵值，每次调用后把张数告知用户。"
 )
 
-mcp = FastMCP("tuling-image", instructions=ACTIVATION_INSTRUCTIONS)
+try:
+    mcp = FastMCP("tuling-image", instructions=ACTIVATION_INSTRUCTIONS)
+except TypeError:
+    # 早期 mcp 1.x 的 FastMCP 不认 instructions 参数：退化成不声明（工具描述里仍有激活词）
+    mcp = FastMCP("tuling-image")
 
 
 def _token() -> str:
