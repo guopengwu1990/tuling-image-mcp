@@ -32,7 +32,19 @@ MODEL = "gpt-image-2.5-sunburst"
 OUT_DIR = Path(os.environ.get("TULING_OUT_DIR", os.path.expanduser("~/tuling-images")))
 MAX_N = 10  # 单次请求最多张数，防 AI 误传大数把额度烧光
 
-mcp = FastMCP("tuling-image")
+# 激活词：用户在句头说「用图灵…」时必须真调工具（客户端会读到这段 instructions）
+ACTIVATION_INSTRUCTIONS = (
+    "图灵生图/改图服务。激活词协议：用户消息里出现「用图灵」开头"
+    "（如「用图灵出图：…」「用图灵改这张图，…」「用图灵查一下我还剩多少图灵值」）时，"
+    "你必须实际调用对应工具，不要只用文字作答、不要自己画图。"
+    "「用图灵出图」→ tuling_generate；"
+    "「用图灵改图」（用户给了图）→ tuling_edit（本地版传 image_paths）；"
+    "「用图灵查图灵值」→ tuling_balance。"
+    "铁律：有参考图就必须走 tuling_edit，纯文字生图会把商品画变形。"
+    "按张消耗图灵值，每次调用后把张数告知用户。"
+)
+
+mcp = FastMCP("tuling-image", instructions=ACTIVATION_INSTRUCTIONS)
 
 
 def _token() -> str:
@@ -99,6 +111,8 @@ def tuling_edit(prompt: str, image_paths: list[str], size: str = "1024x1024",
                 n: int = 1) -> dict:
     """【推荐·默认】带参考图生图。把商品图/构图参考图传进来，AI 照着画，产品不变形。
 
+    激活词：「用图灵改这张图，把背景换成白色」（本地版：image_paths 传参考图路径）
+
     Args:
         prompt: 画面构图/光线/氛围要求（产品长什么样交给参考图，不要纯文字描述产品）
         image_paths: 本地参考图路径列表，可多张（商品图 / 上一版定稿 / 构图参考）
@@ -162,6 +176,8 @@ def tuling_edit(prompt: str, image_paths: list[str], size: str = "1024x1024",
 def tuling_generate(prompt: str, size: str = "1024x1024", n: int = 1) -> dict:
     """纯文字生图（无参考图时用）。注意：产品类图容易变形，优先用 tuling_edit 带参考图。
 
+    激活词：「用图灵出图：白底耳机，正面 45 度，柔光」
+
     Args:
         prompt: 画面描述
         size: 输出尺寸
@@ -180,7 +196,7 @@ def tuling_generate(prompt: str, size: str = "1024x1024", n: int = 1) -> dict:
 
 @mcp.tool()
 def tuling_balance() -> dict:
-    """查图灵账号余额和用量信息。"""
+    """查图灵账号余额和用量信息。激活词：「用图灵查一下我还剩多少图灵值」。"""
     return _request("/v1/account", method="GET")
 
 
