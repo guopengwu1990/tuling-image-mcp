@@ -13,6 +13,22 @@
 
 ---
 
+## 激活词（一句话把图灵叫醒）
+
+句头带「**用图灵**」三个字，AI 就会去调图灵工具，而不是自己编图。
+
+| 你说 | 走哪个工具 |
+|---|---|
+| `用图灵出图：白底耳机，正面 45 度，柔光` | `tuling_generate`（不需要参考图） |
+| `用图灵改这张图，把背景换成白色` | `tuling_edit`（远程版传 `image_url` / 本地版传 `image_paths`） |
+| `用图灵查一下我还剩多少图灵值` | `tuling_balance` |
+
+两个版本都已把「激活词协议」写进 MCP `instructions`（客户端连接时会读到），工具描述里也各带一句激活词，所以多数客户端不用额外交代。
+
+> 边界：激活词依赖客户端转发 `instructions`（Claude / Cursor / Antigravity 这类会转发）。如果 AI 只回文字不动手，把话说硬：「调用 tuling_generate 生成」。
+
+---
+
 ## 能干什么
 
 **远程 HTTP 版**（`https://heytuling.cn/api/mcp/v1`）：
